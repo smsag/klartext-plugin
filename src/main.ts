@@ -24,6 +24,7 @@ import { BaseToolbars } from "./baseToolbarWiring";
 import { livePreviewExtension, readingProcessor, refreshLivePreview } from "./tableCells";
 import { HYPHENATE_CLASS, hyphenationExtension, hyphenationProcessor, refreshHyphenation } from "./hyphenation";
 import { fallbackLanguage } from "./language";
+import { showLinkedNotes } from "./linkedNotes";
 import { guarded, resetLog, warnOnce } from "./log";
 import {
   INITIAL,
@@ -214,6 +215,8 @@ export default class KlartextPlugin extends Plugin {
   private mergedTables = false;
   /** Whether the notes were last drawn with their language for hyphenation. */
   private hyphenated = false;
+  /** Whether the linked notes were last asked to stay on the right. */
+  private linkedNotes = false;
   /** A base's toolbar on a phone, while its switch is on. */
   private readonly baseToolbars = new BaseToolbars(document);
 
@@ -226,6 +229,7 @@ export default class KlartextPlugin extends Plugin {
     this.settings = normalizeSettings(await this.readStoredSettings());
     this.mergedTables = this.settings.mergeTableCells;
     this.hyphenated = this.settings.hyphenate;
+    this.linkedNotes = this.settings.linkedNotesOnRight;
     this.addSettingTab(new KlartextSettingTab(this.app, this));
     this.applySwitches();
 
@@ -250,6 +254,12 @@ export default class KlartextPlugin extends Plugin {
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => syncToolbars(true)));
     this.registerEvent(this.app.workspace.on("resize", () => syncToolbars(false)));
     this.registerEvent(this.app.workspace.on("css-change", () => syncToolbars(false)));
+
+    // At start a closed panel comes back, but a collapsed sidebar stays
+    // collapsed: Obsidian restores the layout, and that choice is the person's.
+    this.app.workspace.onLayoutReady(() => {
+      if (this.settings.linkedNotesOnRight) this.placeLinkedNotes(!this.app.workspace.rightSplit.collapsed);
+    });
 
     // The furniture switches are CSS and work everywhere; the top row and the
     // window buttons need Electron, which only a desktop has.
@@ -316,6 +326,13 @@ export default class KlartextPlugin extends Plugin {
     });
   }
 
+  /** Open the linked-notes panels that are missing; not on a phone, whose
+   *  right sidebar is a drawer over the note. */
+  private placeLinkedNotes(reveal: boolean): void {
+    if (Platform.isPhone) return;
+    showLinkedNotes(this.app.workspace, reveal).catch((e) => warnOnce("opening the linked notes on the right", e));
+  }
+
   /** The toolbar is followed while its switch is on, on a phone, and not
    *  otherwise: no listener, no observer. */
   private syncBaseScroll(): void {
@@ -335,6 +352,10 @@ export default class KlartextPlugin extends Plugin {
     const languageChanged = this.settings.hyphenate !== this.hyphenated;
     this.mergedTables = this.settings.mergeTableCells;
     this.hyphenated = this.settings.hyphenate;
+    // Turned on: open and show them now. Turned off: they stay, as panels
+    // a person may have arranged; only the start no longer brings them back.
+    if (this.settings.linkedNotesOnRight && !this.linkedNotes) this.placeLinkedNotes(true);
+    this.linkedNotes = this.settings.linkedNotesOnRight;
     // One redraw of Reading view for both: each is a full render of every open note.
     if (tablesChanged || languageChanged) this.redrawReadingViews();
     if (tablesChanged) refreshLivePreview();
@@ -554,6 +575,19 @@ class KlartextSettingTab extends PluginSettingTab {
 
     new Setting(el).setName("Hide").setHeading();
     for (const s of HIDE_SWITCHES) this.switchToggle(s, here);
+
+    if (!here.phone) {
+      new Setting(el).setName("Linked notes").setHeading();
+      this.toggle(
+        "Keep the linked notes on the right",
+        "Shows Obsidian's Outgoing links and Backlinks panels in the right sidebar, one above the other, so both " +
+          "are in view at once and follow the note you are in. At start they are put back that way, even after " +
+          "you close them; a collapsed sidebar stays collapsed. Turned off, they stay where they are. If the " +
+          "backlinks also show under the note, Core plugins → Backlinks → Show backlinks at the bottom of notes " +
+          "turns that off. Not on a phone, where the right sidebar covers the note.",
+        "linkedNotesOnRight",
+      );
+    }
 
     new Setting(el).setName("Tables").setHeading();
     this.toggle(

@@ -10,7 +10,7 @@ import type { KlartextSettings } from "./settings";
 
 /** The settings with a toggle of their own in the settings tab, outside the
  *  furniture switches. Every other setting is a switch: a body class. */
-export const OWN_SETTINGS = ["topRowOnHover", "hideWindowButtons", "mergeTableCells", "themeTaskMarkers", "hyphenate"] as const;
+export const OWN_SETTINGS = ["topRowOnHover", "hideWindowButtons", "mergeTableCells", "themeTaskMarkers", "hyphenate", "linkedNotesOnRight"] as const;
 
 export type SwitchKey = Exclude<keyof KlartextSettings, (typeof OWN_SETTINGS)[number]>;
 

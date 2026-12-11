@@ -19,6 +19,11 @@ One switch is only a request to the theme: **the theme's task markers**
 (Tasks, off by default). The plugin draws nothing for it; it sets a class the
 Klartext theme draws its extra task boxes under (see below).
 
+One switch places panels rather than hiding them: **the linked notes on the
+right** (Linked notes, off by default). Obsidian's own Outgoing links and
+Backlinks panels stay open in the right sidebar, one above the other (see
+below). The plugin only places them; the Klartext theme styles them.
+
 One switch helps the text itself: **automatic hyphenation** (Text, off by
 default). Long words break at a syllable at the end of a line, in the
 language the note is written in (see below). Like the table cells it is how
@@ -65,6 +70,24 @@ so the two never fight. Nothing on the page moves.
 The 32 is calibrated on one Mac, where the buttons' centre measured 11.5px
 below the position Obsidian gives them (23.5 against a row at 19.5). A
 different macOS version may draw them differently. **Not verified on a Mac.**
+
+## Linked notes on the right
+
+- **Obsidian's own panels, stacked:** Outgoing links above, Backlinks below,
+  so both are in view at once. They follow the note you are in.
+- **Put back at start.** Obsidian reopens both at start as two tabs of one
+  group, where only one shows at a time; the plugin then moves the backlinks
+  into a group of their own below. A closed panel comes back the same way.
+- **Your layout stays yours.** Panels already in groups of their own are left
+  where they are, a collapsed sidebar stays collapsed, and turning the switch
+  off closes nothing.
+- **Not on a phone**, where the right sidebar is a drawer over the note.
+- If the backlinks also show under the note, Core plugins → Backlinks →
+  *Show backlinks at the bottom of notes* turns that off.
+
+Measured in Obsidian 1.15.1 on Linux: switched on with Obsidian's default
+tabs, restarted with both panels closed, with the backlinks closed and
+another tab in front, and with the sidebar collapsed.
 
 ## The top row on hover
 

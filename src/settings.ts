@@ -37,6 +37,8 @@ export interface KlartextSettings {
   themeTaskMarkers: boolean;
   /** Long words break at a syllable at the end of a line, in the note's own language. */
   hyphenate: boolean;
+  /** Not on a phone: Obsidian's Outgoing links and Backlinks panels stay open, stacked in the right sidebar. */
+  linkedNotesOnRight: boolean;
 }
 
 /** Installing the plugin is the choice of a quiet top row, so that part is on;
@@ -64,6 +66,7 @@ export const DEFAULT_SETTINGS: KlartextSettings = {
   mergeTableCells: false,
   themeTaskMarkers: false,
   hyphenate: false,
+  linkedNotesOnRight: false,
 };
 
 export function normalizeSettings(raw: unknown): KlartextSettings {
