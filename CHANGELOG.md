@@ -5,6 +5,15 @@ generated notes.
 
 ## [Unreleased]
 
+### Added
+
+- **Keep the linked notes on the right** (off by default, not on a phone).
+  Obsidian's Outgoing links and Backlinks panels stay open in the right
+  sidebar, one above the other, and are put back that way at start. Obsidian
+  itself reopens both as two tabs of one group; the plugin moves the
+  backlinks below. Panels a person put elsewhere stay there, a collapsed
+  sidebar stays collapsed, and turning the switch off closes nothing.
+
 ## [0.10.0] — 2026-10-21
 
 ### Fixed
