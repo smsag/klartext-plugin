@@ -219,6 +219,14 @@ the difference between a ragged column and an even one.
   dictionaries: Chromium on macOS, the WebKit of iOS and iPadOS. Where a
   platform has no dictionary for the language, words simply stay whole.
 
+## Code: copying without the keyboard
+
+On a phone or tablet, tapping a code block's copy control in Live Preview
+copies the block and leaves the keyboard closed. Obsidian alone focuses the
+editor on that tap, which opens it. There is no switch, it works under any
+theme, and a tap anywhere else in the text still opens the keyboard. **Not
+verified on a device:** tested with touch emulation in Chromium.
+
 ## Not here, on purpose
 
 **The heading level marks** (`#₁`…`#₆` in Live Preview's margin) stay in the

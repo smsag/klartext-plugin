@@ -1,5 +1,5 @@
 // Wiring: read the settings, the pointer, the window and the DOM; ask the
-// pure modules; apply. Four jobs:
+// pure modules; apply. Five jobs:
 //
 //   * the furniture switches — body classes from the settings, which
 //     styles.css turns into what is hidden (src/switches.ts);
@@ -8,7 +8,9 @@
 //   * table cells reaching down, in Reading view and Live Preview
 //     (src/tableCells.ts);
 //   * the note's language for automatic hyphenation, in the same two
-//     (src/hyphenation.ts).
+//     (src/hyphenation.ts);
+//   * on a phone or tablet, copying a code block without the keyboard
+//     (src/copyTap.ts).
 //
 // Why the pointer is polled rather than followed with mouse events: with the
 // window frame hidden, the top strip is the window's drag handle, and macOS
@@ -23,6 +25,7 @@ import { windowButtonPosition, type ButtonPosition } from "./windowButtons";
 import { BaseToolbars } from "./baseToolbarWiring";
 import { livePreviewExtension, readingProcessor, refreshLivePreview } from "./tableCells";
 import { HYPHENATE_CLASS, hyphenationExtension, hyphenationProcessor, refreshHyphenation } from "./hyphenation";
+import { keepFocusOnCopy } from "./copyTap";
 import { fallbackLanguage } from "./language";
 import { guarded, resetLog, warnOnce } from "./log";
 import {
@@ -242,6 +245,12 @@ export default class KlartextPlugin extends Plugin {
     const fallback = () => fallbackLanguage(typeof getLanguage === "function" ? getLanguage() : null, navigator.language);
     this.registerMarkdownPostProcessor(guarded("reading a note's language", hyphenationProcessor(hyphenate, fallback)));
     this.registerEditorExtension(hyphenationExtension(hyphenate, fallback));
+
+    // On the document, not as an editor handler: CodeMirror passes no event
+    // from a widget on to those. A phone or tablet has no pop-out windows.
+    if (Platform.isMobile) {
+      this.registerDomEvent(document, "mousedown", guarded("copying a code block", keepFocusOnCopy), { capture: true });
+    }
 
     // Whatever replaces a base in its leaf, or moves to another one, shows the
     // toolbar again: a short base cannot be scrolled back to bring it.

@@ -5,6 +5,15 @@ generated notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Copying a code block no longer opens the keyboard** on a phone or tablet.
+  In Live Preview the copy control sits inside the editable text, and
+  Obsidian lets the press on it through to the editor, which took the focus
+  and brought up the keyboard. The press is now cancelled and the copy still
+  happens; a keyboard already open stays open. The same for the copy button
+  of a code block inside a callout or an embed. No switch: it is always on.
+
 ## [0.10.0] — 2026-10-21
 
 ### Fixed
