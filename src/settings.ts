@@ -14,6 +14,8 @@ export interface KlartextSettings {
   alignWindowButtons: boolean;
   hideTabBar: boolean;
   hideStatusBar: boolean;
+  /** Obsidian Sync's status button: the status bar item on a desktop, the sidebar button on a phone or a tablet. */
+  hideSyncButton: boolean;
   hideVaultName: boolean;
   hideScrollbars: boolean;
   hideSidebarToggles: boolean;
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: KlartextSettings = {
   alignWindowButtons: false,
   hideTabBar: false,
   hideStatusBar: false,
+  hideSyncButton: false,
   hideVaultName: false,
   hideScrollbars: false,
   hideSidebarToggles: false,

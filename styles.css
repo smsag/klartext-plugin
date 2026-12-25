@@ -154,6 +154,17 @@ body.klartext-hide-status-bar .status-bar {
   display: none;
 }
 
+/* Obsidian Sync's status button (Hide the Sync button). On a desktop it is a
+   status bar item, which Obsidian classes plugin-sync. On a phone or a tablet
+   Sync adds it to the right sidebar's header. Where the iOS app draws its bars
+   natively the button is not on the page at all, so no stylesheet reaches it:
+   src/syncButton.ts hides it through Sync's own button, which also hides this
+   header copy. Read from Obsidian 1.16.2's app code. */
+body.klartext-hide-sync-button .status-bar .status-bar-item.plugin-sync,
+body.klartext-hide-sync-button.is-mobile .workspace-drawer-header-icon.sync-status-icon {
+  display: none;
+}
+
 /* The vault profile at the foot of the sidebar. It carries the settings gear,
    the help button and the vault switcher with it, which is why the
    description says so.

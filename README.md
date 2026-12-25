@@ -35,6 +35,7 @@ in the plugin's own stylesheet, so it works under any theme.
 | Hide the tab bar | off | the window's tab strip; the note header takes its place, inset clear of the window buttons and draggable. Kept while Obsidian's *Show tab title bar* is off, since there is no header then |
 | Align the window buttons with the row | off | macOS, frame hidden: moves the buttons onto the icons' axis |
 | Hide the status bar | off | word count, character count, backlink count |
+| Hide the Sync button | off | Obsidian Sync's status button: in the status bar on a desktop, beside the right sidebar on a phone or a tablet. Sync keeps running (see below) |
 | Hide the vault name | off | the vault profile, **with the settings gear, help button and vault switcher** (desktop only) |
 | Hide scroll bars | off | every scroll bar; scrolling is unaffected |
 | Hide the sidebar buttons | off | both sidebar toggles |
@@ -65,6 +66,27 @@ so the two never fight. Nothing on the page moves.
 The 32 is calibrated on one Mac, where the buttons' centre measured 11.5px
 below the position Obsidian gives them (23.5 against a row at 19.5). A
 different macOS version may draw them differently. **Not verified on a Mac.**
+
+### The Sync button
+
+Obsidian's Sync core plugin is on in a new vault, so its button shows even
+where Sync was never set up. If you don't use Sync, turning the core plugin
+off (Settings → Core plugins → Sync) removes the button on every device with
+no switch at all. This switch is for a vault that syncs but doesn't want the
+button in view. Sync keeps running either way, and Settings → Sync still
+reaches it.
+
+On a desktop the button is a status bar item and `styles.css` hides it. On a
+phone or a tablet Sync adds one button that Obsidian shows in two places: the
+right sidebar's header, and, where the iOS app draws its bars natively, the
+native bar beside the sidebar. No stylesheet reaches the native bar, so the
+plugin sets the button's own hidden flag, which the native bar honours and
+which also hides the header copy (`src/syncButton.ts`). That flag is not
+public API (`internalPlugins`, Sync's `statusButton`, `setHidden`, read from
+Obsidian 1.16.2's app code). Every step is checked before it is used, and if
+Obsidian renames one, the button simply stays. Turning Sync off and on draws
+a new button, which is hidden at the next layout change, such as opening a
+note. **Not verified on a phone or a tablet.**
 
 ## The top row on hover
 
@@ -255,7 +277,7 @@ the real X pointer and reading what paints:
 
 - **Every switch through its own setting.** Each hides its element and brings it
   back when it is switched off again. The settings tab shows two groups and 17
-  toggles.
+  toggles (18 since *Hide the Sync button*, which came later and is not in this run).
 - **The sidebar tab icons:** with either switch on its sidebar's icons go (10
   and 12 of them in the test vault) while the strip keeps its 40px, its drag
   region and the sidebar button, and loses its band and the rule under it, and the pane below stays at the same height;

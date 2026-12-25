@@ -3,12 +3,12 @@ import { DEFAULT_SETTINGS } from "../src/settings";
 import { ALL_SWITCHES, OWN_SETTINGS, TASK_MARKERS, TASK_MARKERS_CLASS, availableOn, switchClasses } from "../src/switches";
 
 describe("the furniture switches", () => {
-  it("are seventeen, one per setting that is not the top row's own, the tables', the tasks' or the text's", () => {
+  it("are eighteen, one per setting that is not the top row's own, the tables', the tasks' or the text's", () => {
     const keys = ALL_SWITCHES.map((s) => s.key).sort();
     const own: readonly string[] = OWN_SETTINGS;
     const expected = Object.keys(DEFAULT_SETTINGS).filter((k) => !own.includes(k)).sort();
     expect(keys).toEqual(expected);
-    expect(keys).toHaveLength(17);
+    expect(keys).toHaveLength(18);
   });
 
   it("are all off by default: nothing disappears until it is switched off by name", () => {

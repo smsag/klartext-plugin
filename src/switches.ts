@@ -69,6 +69,16 @@ export const TOP_ROW_SWITCHES: readonly Switch[] = [
 export const HIDE_SWITCHES: readonly Switch[] = [
   { key: "hideStatusBar", cls: "klartext-hide-status-bar", name: "Hide the status bar", desc: "Hides the bar along the bottom: word count, character count, backlink count." },
   {
+    key: "hideSyncButton",
+    cls: "klartext-hide-sync-button",
+    name: "Hide the Sync button",
+    desc:
+      "Hides Obsidian Sync's status button (circling arrows, a check mark once synced, or a pause sign): the " +
+      "item in the status bar on a desktop, and the round button beside the right sidebar on a phone or a tablet. Sync keeps running, and Settings → Sync still " +
+      "reaches it. Without Sync set up the button only shows that it is off, and turning off the Sync " +
+      "core plugin removes it as well.",
+  },
+  {
     key: "hideVaultName",
     only: "desktop",
     cls: "klartext-hide-vault-name",

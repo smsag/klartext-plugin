@@ -319,6 +319,25 @@ describe("a base's toolbar while scrolling", () => {
   });
 });
 
+describe("the Sync button", () => {
+  it("hides only Sync's own status bar item, never the rest of the bar", () => {
+    const r = one("klartext-hide-sync-button", /display:\s*none/);
+    const bar = r.arms.filter((a) => a.includes(".status-bar"));
+    expect(bar.length).toBeGreaterThan(0);
+    for (const a of bar) expect(a).toContain(".status-bar-item.plugin-sync");
+  });
+
+  it("hides the sidebar's copy on mobile by Sync's own class, not every header icon", () => {
+    const r = one("klartext-hide-sync-button", /display:\s*none/);
+    const header = r.arms.filter((a) => a.includes(".workspace-drawer-header-icon"));
+    expect(header.length).toBeGreaterThan(0);
+    for (const a of header) {
+      expect(a).toContain(".sync-status-icon");
+      expect(a).toContain(".is-mobile");
+    }
+  });
+});
+
 describe("the theme's task markers", () => {
   it("are the theme's to draw: the plugin's stylesheet has no rule on their class", () => {
     expect(keyedOn(TASK_MARKERS_CLASS)).toEqual([]);

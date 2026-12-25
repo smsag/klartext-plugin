@@ -21,6 +21,7 @@ import { DEFAULT_SETTINGS, normalizeSettings, type KlartextSettings } from "./se
 import { ALL_SWITCHES, HIDE_SWITCHES, TASK_MARKERS, TASK_MARKERS_CLASS, TOP_ROW_SWITCHES, availableOn, switchClasses, type PlatformFlags, type Switch } from "./switches";
 import { windowButtonPosition, type ButtonPosition } from "./windowButtons";
 import { BaseToolbars } from "./baseToolbarWiring";
+import { SyncButton, type SyncHost } from "./syncButton";
 import { livePreviewExtension, readingProcessor, refreshLivePreview } from "./tableCells";
 import { HYPHENATE_CLASS, hyphenationExtension, hyphenationProcessor, refreshHyphenation } from "./hyphenation";
 import { fallbackLanguage } from "./language";
@@ -216,6 +217,8 @@ export default class KlartextPlugin extends Plugin {
   private hyphenated = false;
   /** A base's toolbar on a phone, while its switch is on. */
   private readonly baseToolbars = new BaseToolbars(document);
+  /** Sync's button on a phone or a tablet, which no stylesheet reaches there. */
+  private syncButton: SyncButton | null = null;
 
   /** Read by the settings tab, which says it beside the switch it leaves without effect. */
   get unavailableReason(): string | null {
@@ -250,6 +253,18 @@ export default class KlartextPlugin extends Plugin {
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => syncToolbars(true)));
     this.registerEvent(this.app.workspace.on("resize", () => syncToolbars(false)));
     this.registerEvent(this.app.workspace.on("css-change", () => syncToolbars(false)));
+
+    // Sync draws its button once the layout is ready, and draws a new one when
+    // it is turned off and on, so the switch is asked again on every layout change.
+    this.syncButton = new SyncButton(this.app as unknown as SyncHost);
+    // Obsidian keeps a queued onLayoutReady callback even after the plugin
+    // unloads, so the callback checks it is still the live one: a reload
+    // during startup must not hide the button after onunload gave it back.
+    const syncButton = this.syncButton;
+    this.app.workspace.onLayoutReady(() => {
+      if (this.syncButton === syncButton) this.applySyncButton();
+    });
+    this.registerEvent(this.app.workspace.on("layout-change", () => this.applySyncButton()));
 
     // The furniture switches are CSS and work everywhere; the top row and the
     // window buttons need Electron, which only a desktop has.
@@ -292,6 +307,8 @@ export default class KlartextPlugin extends Plugin {
     this.windows.clear();
     document.body.removeClass(ACTIVE_CLASS, TASK_MARKERS_CLASS, HYPHENATE_CLASS, ...ALL_SWITCHES.map((s) => s.cls));
     this.baseToolbars.stop();
+    guarded("showing the Sync button again", () => this.syncButton?.restore())();
+    this.syncButton = null;
     // Live Preview's tables lose their marks with the editor extension; Reading
     // view's keep them until drawn again.
     if (this.settings.mergeTableCells || this.settings.hyphenate) this.redrawReadingViews();
@@ -341,6 +358,7 @@ export default class KlartextPlugin extends Plugin {
     if (languageChanged) refreshHyphenation();
     this.applySwitches();
     this.syncBaseScroll();
+    this.applySyncButton();
     for (const row of this.windows.values()) {
       row.placeButtons();
       if (!this.settings.topRowOnHover) {
@@ -355,6 +373,11 @@ export default class KlartextPlugin extends Plugin {
       row.bandDirty = true;
     }
     this.syncLoop();
+  }
+
+  /** Sync's button follows the switch; a failure costs the button, never the settings. */
+  private applySyncButton(): void {
+    guarded("hiding the Sync button", () => this.syncButton?.apply(this.settings.hideSyncButton))();
   }
 
   /** The loop runs while there is a row to fade, and not otherwise: with the

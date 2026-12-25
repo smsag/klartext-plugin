@@ -5,6 +5,14 @@ generated notes.
 
 ## [Unreleased]
 
+### Added
+
+- **Hide the Sync button.** Hides Obsidian Sync's status button on every
+  device: the status bar item on a desktop, and the button beside the right
+  sidebar on a phone or a tablet, the native one on iOS included. That one no
+  stylesheet reaches, so the plugin sets the button's own hidden flag, an
+  Obsidian internal; if Obsidian changes it, the button stays. Off by default.
+
 ## [0.10.0] — 2026-10-21
 
 ### Fixed
